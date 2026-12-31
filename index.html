@@ -1,0 +1,648 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Spider-Web Firewall V2</title>
+
+<style>
+:root {
+  --bg:#07111f;
+  --panel:#101e31;
+  --line:#243b56;
+  --text:#e8f2ff;
+  --muted:#91a8c4;
+  --cyan:#62d9ef;
+  --green:#5ee0ad;
+  --amber:#f4c56a;
+  --red:#ff7185;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#102944,transparent 50%),var(--bg);
+  color:var(--text);
+  font-family:Segoe UI,Arial,sans-serif;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px 5%;
+  background:#07111f;
+  border-bottom:1px solid var(--line);
+  position:sticky;
+  top:0;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.logo {
+  width:45px;
+  height:45px;
+  border:1px solid var(--cyan);
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  color:var(--cyan);
+  font-size:25px;
+}
+
+.brand h1 {
+  margin:0;
+  font-size:18px;
+  letter-spacing:2px;
+}
+
+.brand small {
+  color:var(--muted);
+  letter-spacing:2px;
+}
+
+.status {
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+}
+
+.container {
+  max-width:1400px;
+  margin:auto;
+  padding:35px 5%;
+}
+
+.eyebrow {
+  color:var(--cyan);
+  letter-spacing:3px;
+  font-size:11px;
+  font-weight:bold;
+}
+
+h2 {
+  font-size:35px;
+  margin:10px 0;
+}
+
+.subtitle {
+  color:var(--muted);
+  margin-bottom:30px;
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+}
+
+.card,.panel {
+  background:linear-gradient(145deg,#13243a,#0d192a);
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:20px;
+}
+
+.card span {
+  color:var(--muted);
+  font-size:13px;
+}
+
+.number {
+  font-size:32px;
+  font-weight:bold;
+  margin-top:8px;
+}
+
+.red {color:var(--red)}
+.amber {color:var(--amber)}
+.cyan {color:var(--cyan)}
+.green {color:var(--green)}
+
+.layout {
+  display:grid;
+  grid-template-columns:250px 1fr;
+  gap:18px;
+  margin-top:20px;
+}
+
+h3 {
+  color:var(--cyan);
+  font-size:13px;
+  letter-spacing:1px;
+  margin-top:0;
+}
+
+button {
+  background:#172b43;
+  color:var(--text);
+  border:1px solid #2b4561;
+  border-radius:8px;
+  padding:12px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+button:hover {
+  border-color:var(--cyan);
+  background:#1b3650;
+}
+
+.controls button {
+  width:100%;
+  margin:6px 0;
+  text-align:left;
+}
+
+.note {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+  margin-top:20px;
+}
+
+.toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:15px;
+}
+
+select,input {
+  background:#091626;
+  color:white;
+  border:1px solid var(--line);
+  padding:10px;
+  border-radius:8px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:550px;
+  font-size:12px;
+}
+
+th {
+  text-align:left;
+  color:var(--muted);
+  padding:12px;
+  border-bottom:1px solid var(--line);
+}
+
+td {
+  padding:14px 12px;
+  border-bottom:1px solid #20344a;
+}
+
+tbody tr {
+  cursor:pointer;
+}
+
+tbody tr:hover {
+  background:#172b43;
+}
+
+.severity {
+  font-weight:bold;
+}
+
+.tag {
+  background:#20354b;
+  padding:5px 8px;
+  border-radius:5px;
+}
+
+.lower {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  margin-top:18px;
+}
+
+.details {
+  color:var(--muted);
+  white-space:pre-wrap;
+  font:12px/1.8 Consolas,monospace;
+  min-height:130px;
+}
+
+.url-row {
+  display:flex;
+  gap:8px;
+}
+
+.url-row input {
+  flex:1;
+  min-width:0;
+}
+
+.url-row button {
+  background:#16445a;
+}
+
+.result {
+  margin-top:15px;
+  color:var(--muted);
+  white-space:pre-wrap;
+  font-size:12px;
+}
+
+.warning {
+  margin-top:22px;
+  padding:15px;
+  border:1px solid #66522d;
+  background:#352b193d;
+  color:var(--amber);
+  border-radius:10px;
+  font-size:12px;
+}
+
+footer {
+  text-align:center;
+  color:#7187a2;
+  font-size:11px;
+  padding:25px;
+}
+
+@media(max-width:850px) {
+  .cards {grid-template-columns:repeat(2,1fr)}
+  .layout {grid-template-columns:1fr}
+  .lower {grid-template-columns:1fr}
+}
+
+@media(max-width:520px) {
+  h2 {font-size:27px}
+  header {padding:15px}
+  .brand small {display:none}
+  .container {padding:25px 15px}
+  .card {padding:14px}
+  .number {font-size:25px}
+  .toolbar {align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">⌘</div>
+    <div>
+      <h1>SPIDER-WEB</h1>
+      <small>FIREWALL SECURITY OPERATIONS</small>
+    </div>
+  </div>
+  <div class="status">● WEB DEMO ONLINE</div>
+</header>
+
+<main class="container">
+
+  <div class="eyebrow">SECURITY INTELLIGENCE CONSOLE · V2</div>
+  <h2>Threat Activity Overview</h2>
+  <p class="subtitle">
+    Defensive security dashboard for reviewing sample events,
+    inspecting alerts and checking website address formatting.
+  </p>
+
+  <section class="cards">
+    <div class="card">
+      <span>Critical Alerts</span>
+      <div class="number red" id="critical">0</div>
+    </div>
+    <div class="card">
+      <span>High Risk</span>
+      <div class="number amber" id="high">2</div>
+    </div>
+    <div class="card">
+      <span>Medium Risk</span>
+      <div class="number cyan" id="medium">1</div>
+    </div>
+    <div class="card">
+      <span>Informational</span>
+      <div class="number green" id="low">1</div>
+    </div>
+  </section>
+
+  <div class="layout">
+
+    <aside class="panel controls">
+      <h3>CONTROL DECK</h3>
+
+      <button onclick="addEvent()">
+        + Generate Sample Event
+      </button>
+
+      <button onclick="verifyAudit()">
+        ✓ Verify Demo Audit
+      </button>
+
+      <button onclick="resetEvents()">
+        ↻ Reset Sample Data
+      </button>
+
+      <h3 style="margin-top:25px">SYSTEM PRINCIPLES</h3>
+
+      <div class="note">
+        • Explainable alerts<br>
+        • Permission-based security<br>
+        • Least-privilege access<br>
+        • Transparent audit records<br>
+        • No silent firewall changes<br><br>
+
+        Dashboard:
+        <b class="green">Available</b><br>
+
+        Python Engine:
+        <b class="amber">Not Connected</b>
+      </div>
+    </aside>
+
+    <section>
+
+      <div class="panel">
+        <div class="toolbar">
+          <h3>THREAT ACTIVITY</h3>
+
+          <select id="filter" onchange="render()">
+            <option value="ALL">All Severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="HIGH">High</option>
+            <option value="MEDIUM">Medium</option>
+            <option value="LOW">Low</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>TIME</th>
+                <th>CATEGORY</th>
+                <th>SEVERITY</th>
+                <th>EVENT</th>
+                <th>STATUS</th>
+              </tr>
+            </thead>
+            <tbody id="events"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lower">
+
+        <div class="panel">
+          <h3>EVENT INTELLIGENCE</h3>
+          <div class="details" id="details">
+            Select an event to inspect its explanation.
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>WEBSITE ADDRESS CHECKER</h3>
+
+          <div class="url-row">
+            <input id="url" placeholder="example.com">
+            <button onclick="checkUrl()">CHECK</button>
+          </div>
+
+          <div class="result" id="urlresult">
+            Offline formatting checks only.
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+  </div>
+
+  <div class="warning">
+    <b>PROTOTYPE NOTICE:</b>
+    This is a static browser dashboard. Events are sample data.
+    It does not monitor your computer, inspect network packets,
+    block connections or modify Windows Firewall settings.
+    Website formatting checks cannot prove a website is safe.
+  </div>
+
+</main>
+
+<footer>
+  SPIDER-WEB FIREWALL V2 · DEFENSIVE SECURITY PROTOTYPE
+</footer>
+
+<script>
+
+const initialEvents = [
+  {
+    time:"09:42:18",
+    cat:"IDENTITY",
+    sev:"HIGH",
+    title:"Repeated Sign-in Failures",
+    status:"REVIEW",
+    detail:"Synthetic example: several failed sign-in events occurred in a short interval.",
+    advice:"Review account activity through the service's official security page."
+  },
+  {
+    time:"09:39:04",
+    cat:"NETWORK",
+    sev:"HIGH",
+    title:"Unexpected Outbound Volume",
+    status:"REVIEW",
+    detail:"Synthetic example: outbound transfer volume exceeded a demonstration threshold.",
+    advice:"Check which application initiated the transfer using trusted system tools."
+  },
+  {
+    time:"09:34:51",
+    cat:"POLICY",
+    sev:"MEDIUM",
+    title:"Permission Request Review",
+    status:"REVIEW",
+    detail:"Synthetic example: an application requests access beyond its stated purpose.",
+    advice:"Review the requested permissions and apply least privilege."
+  },
+  {
+    time:"09:30:12",
+    cat:"DEVICE",
+    sev:"LOW",
+    title:"New Application Observed",
+    status:"INFO",
+    detail:"Synthetic example: an unfamiliar application appeared in the demo inventory.",
+    advice:"Verify its publisher and installation source."
+  }
+];
+
+let events = [...initialEvents];
+
+function updateCounts() {
+  ["CRITICAL","HIGH","MEDIUM","LOW"].forEach(severity => {
+    document.getElementById(severity.toLowerCase()).textContent =
+      events.filter(e => e.sev === severity).length;
+  });
+}
+
+function render() {
+  updateCounts();
+
+  const filter = document.getElementById("filter").value;
+
+  const filtered = events.filter(e =>
+    filter === "ALL" || e.sev === filter
+  );
+
+  document.getElementById("events").innerHTML =
+    filtered.map(e => {
+      const index = events.indexOf(e);
+
+      const color =
+        e.sev === "HIGH" || e.sev === "CRITICAL"
+          ? "red"
+          : e.sev === "MEDIUM"
+          ? "amber"
+          : "green";
+
+      return `
+        <tr tabindex="0" onclick="showDetail(${index})">
+          <td>${e.time}</td>
+          <td>${e.cat}</td>
+          <td class="severity ${color}">${e.sev}</td>
+          <td>${e.title}</td>
+          <td><span class="tag">${e.status}</span></td>
+        </tr>
+      `;
+    }).join("") ||
+    '<tr><td colspan="5">No events found.</td></tr>';
+}
+
+function showDetail(index) {
+  const e = events[index];
+
+  document.getElementById("details").textContent =
+    e.title +
+    "\nTime: " + e.time +
+    "\nCategory: " + e.cat +
+    "\nSeverity: " + e.sev +
+    "\nStatus: " + e.status +
+    "\n\nExplanation:\n" + e.detail +
+    "\n\nSuggested Review:\n" + e.advice;
+}
+
+function addEvent() {
+  const samples = [
+    {
+      cat:"WEB",
+      sev:"MEDIUM",
+      title:"Unusual Redirect Pattern",
+      detail:"Synthetic example of a website redirect pattern.",
+      advice:"Verify the destination before entering information."
+    },
+    {
+      cat:"IDENTITY",
+      sev:"HIGH",
+      title:"Repeated Sign-in Failures",
+      detail:"Synthetic example of multiple failed sign-in events.",
+      advice:"Review account activity through the official service."
+    },
+    {
+      cat:"DEVICE",
+      sev:"LOW",
+      title:"New Application Observed",
+      detail:"An unfamiliar application appeared in demo inventory.",
+      advice:"Verify its publisher and installation source."
+    }
+  ];
+
+  const s = samples[Math.floor(Math.random() * samples.length)];
+
+  events.unshift({
+    time:new Date().toLocaleTimeString(),
+    cat:s.cat,
+    sev:s.sev,
+    title:s.title,
+    status:"REVIEW",
+    detail:s.detail,
+    advice:s.advice
+  });
+
+  render();
+  showDetail(0);
+}
+
+function resetEvents() {
+  events = [...initialEvents];
+  render();
+
+  document.getElementById("details").textContent =
+    "Sample data restored.";
+}
+
+function verifyAudit() {
+  document.getElementById("details").textContent =
+    "Demo event list loaded: " + events.length +
+    " records.\n\nThe static website does not implement the Python SQLite SHA-256 audit chain. Use the Windows desktop application for local audit verification.";
+}
+
+function checkUrl() {
+  const raw = document.getElementById("url").value.trim();
+  const output = document.getElementById("urlresult");
+
+  if (!raw) {
+    output.textContent = "Enter a website address first.";
+    return;
+  }
+
+  const candidate = /^[a-z]+:\/\//i.test(raw)
+    ? raw
+    : "https://" + raw;
+
+  try {
+    const url = new URL(candidate);
+    const host = url.hostname;
+
+    const warnings = [];
+
+    if (url.protocol !== "https:") {
+      warnings.push("Address does not use HTTPS.");
+    }
+
+    if (/^\d+(\.\d+){3}$/.test(host)) {
+      warnings.push("Host appears to be an IP address.");
+    }
+
+    if (host.startsWith("xn--") || host.includes(".xn--")) {
+      warnings.push("Punycode domain: inspect spelling carefully.");
+    }
+
+    if (host.length > 55) {
+      warnings.push("Unusually long hostname.");
+    }
+
+    output.textContent =
+      "Host: " + host + "\n\n" +
+      (warnings.length
+        ? "Potential warning signs:\n• " + warnings.join("\n• ")
+        : "No simple formatting warning detected.") +
+      "\n\nOffline heuristic only. It does not query reputation services or prove a website is safe.";
+
+  } catch {
+    output.textContent =
+      "Could not parse this address. Check its format.";
+  }
+}
+
+render();
+
+</script>
+</body>
+</html>
