@@ -22,3 +22,4 @@ This is a defensive learning prototype. Events are synthetic. It does not captur
 
 ## Next integration stage
 RAVAN should connect through an authenticated, permission-scoped local API. Windows Firewall and Android VPN adapters must be separate, opt-in modules with explicit user confirmation, least-privilege permissions, tests, and clear reporting of whether enforcement is actually active. Do not represent this desktop prototype as a production firewall.
+we are trying to make it further more advance to the next generational usage 
